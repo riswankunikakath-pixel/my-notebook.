@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Notebook</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf8f4;--card:#fff;--tx:#1f1d1a;--mut:#6b665e;--ac:#2f6f5e;--acx:#fff;--bd:#e3ded4;--dn:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ece9e3;--mut:#9a958c;--ac:#6fc4aa;--acx:#10231d;--bd:#34363a;--dn:#f2877f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ece9e3;--mut:#9a958c;--ac:#6fc4aa;--acx:#10231d;--bd:#34363a;--dn:#f2877f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font:600 1.5rem Georgia,"Times New Roman",serif;margin:4px 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:1rem;cursor:pointer}
+.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+input,textarea,select{width:100%;padding:10px 12px;margin:0 0 8px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);color:var(--acx);font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.card.col{border-left:6px solid var(--c)}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.mut{color:var(--mut);font-size:.9rem;white-space:pre-wrap;word-break:break-word}
+.pw{font-family:ui-monospace,Menlo,monospace}
+.del{color:var(--dn)}
+.empty{text-align:center;color:var(--mut);padding:28px 0}
+.warn{font-size:.8rem;color:var(--mut);margin-top:18px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font:inherit;font-size:.9rem;cursor:pointer}
+.chip.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tag{display:flex;align-items:center;gap:5px;font-size:.8rem;color:var(--mut);margin-bottom:2px}
+.xrow{display:flex;gap:6px;align-items:center}
+.xrow input{width:auto;min-width:0;flex:1}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;flex:none}
+.sw.on{border-color:var(--tx)}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#lock[hidden]{display:none}
+.lbox{width:100%;max-width:320px;text-align:center}
+.lbox h2{font:600 1.4rem Georgia,"Times New Roman",serif;margin:6px 0}
+.lic{font-size:2.4rem}
+.lerr{color:var(--dn);min-height:1.4em;margin-bottom:8px;font-size:.9rem}
+#pin{text-align:center;font-size:1.4rem;letter-spacing:.3em}
+</style>
+</head>
+<body>
+<div id="lock" hidden><div class="lbox"><div class="lic">🔒</div><h2 id="lt"></h2><p id="ls" class="mut"></p><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN"><div id="lerr" class="lerr"></div><button class="btn" id="lgo" style="width:100%">Continue</button><button class="btn ghost sm" id="forgot" hidden style="margin-top:14px">Forgot PIN?</button></div></div>
+<div class="wrap" id="app">
+  <div class="row" style="align-items:center;justify-content:space-between"><h1>📒 My Notebook</h1><div class="row"><button class="btn ghost sm" id="chg">Change PIN</button><button class="btn sm" id="lk">🔒 Lock</button></div></div>
+  <div class="tabs">
+    <button class="tab on" id="t-accounts">Accounts</button>
+    <button class="tab" id="t-banks">Bank</button>
+    <button class="tab" id="t-notes">Notes</button>
+  </div>
+  <input id="q" type="search" placeholder="Search…">
+  <div class="chips" id="chips"></div>
+  <button class="btn" id="add" style="width:100%">+ Add account</button>
+  <div id="form" hidden class="card"></div>
+  <div id="list"></div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost sm" id="bk">Copy backup</button><button class="btn ghost sm" id="rs">Restore backup</button></div>
+  <p class="warn">Everything is saved only in this browser on this device. Never store card PINs, CVV codes or full card numbers here. The PIN lock keeps casual snoopers out, but it doesn’t encrypt your data.</p>
+</div>
+<script>
+var KEY='notebook-v1',PK='notebook-pin-v1';
+var COL=['#e5534b','#e08a2e','#d4b106','#3fa266','#2f8fc4','#7a5fd0','#c9559b','#6b7280'];
+var FIELDS={accounts:[['site','Website or app (e.g. Gmail)'],['user','Username or email'],['pass','Password'],['note','Notes (optional)',1]],
+ banks:[['bank','Bank name'],['holder','Account holder name'],['num','Account number or IBAN'],['code','IFSC / routing / sort code / SWIFT'],['note','Notes (optional)',1]],
+ notes:[['title','Title'],['body','Write your note…',1]]};
+var TITLE={accounts:'site',banks:'bank',notes:'title'};
+var ADD={accounts:'+ Add account',banks:'+ Add bank details',notes:'+ Add note'};
+var COPY={accounts:[['user','Copy user'],['pass','Copy password']],banks:[['num','Copy number'],['code','Copy code']],notes:[]};
+var PRESETS={accounts:['Phone number','Recovery email','Security question','Security answer','Backup codes','Account ID'],
+ banks:['Branch','Customer ID','Nominee','Registered mobile','UPI ID','Card expiry','Net banking ID'],
+ notes:['Date','Link','Reminder']};
+var S={accounts:[],banks:[],notes:[],folders:[]},tab='accounts',editing=null,shown={},cf='',xr=[],nc=0,mode='set',first='',changing=false;
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);S.accounts=p.accounts||[];S.banks=p.banks||[];S.notes=p.notes||[];S.folders=p.folders||[];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fol(id){return S.folders.find(function(f){return f.id===id;});}
+function line(s){return s?'<div class="mut">'+esc(s)+'</div>':'';}
+function B(a,id,t,k){return '<button class="btn ghost sm'+(a==='dl'?' del':'')+'" data-a="'+a+'" data-i="'+id+'"'+(k?' data-k="'+k+'"':'')+'>'+t+'</button>';}
+
+function setTab(t){tab=t;editing=null;$('form').hidden=true;
+  ['accounts','banks','notes'].forEach(function(k){$('t-'+k).className='tab'+(k===t?' on':'');});
+  $('add').textContent=ADD[t];render();}
+['accounts','banks','notes'].forEach(function(k){$('t-'+k).onclick=function(){setTab(k);};});
+$('q').oninput=render;
+$('add').onclick=function(){openForm(null);};
+
+function chips(){
+  var h='<button class="chip'+(cf===''?' on':'')+'" data-f="">All</button>';
+  S.folders.forEach(function(f){h+='<button class="chip'+(cf===f.id?' on':'')+'" data-f="'+f.id+'"><span class="dot" style="background:'+f.c+'"></span>'+esc(f.n)+'</button>';});
+  h+='<button class="chip" id="mf">📁 Folders</button>';$('chips').innerHTML=h;}
+$('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.id==='mf'){manage();return;}
+  if(b.hasAttribute('data-f')){cf=b.getAttribute('data-f');render();}};
+
+function manage(){
+  editing=null;var f=$('form');f.hidden=false;var h='<b>Folders</b>';
+  S.folders.forEach(function(o){h+='<div class="xrow" style="margin:8px 0"><button class="sw on" data-m="col" data-i="'+o.id+'" style="background:'+o.c+'" title="Change colour"></button><span style="flex:1">'+esc(o.n)+'</span><button class="btn ghost sm" data-m="ren" data-i="'+o.id+'">Rename</button><button class="btn ghost sm del" data-m="del" data-i="'+o.id+'">Delete</button></div>';});
+  if(!S.folders.length)h+='<p class="mut">No folders yet. Create one below.</p>';
+  h+='<input id="nfn" placeholder="New folder name" style="margin-top:10px"><div class="row" id="nfs" style="margin-bottom:12px">'+COL.map(function(c,i){return '<button class="sw'+(i===nc?' on':'')+'" data-m="pick" data-i="'+i+'" style="background:'+c+'"></button>';}).join('')+'</div>'+
+    '<div class="row"><button class="btn" id="nfa">Add folder</button><button class="btn ghost" id="nfc">Done</button></div>';
+  f.innerHTML=h;
+  $('nfa').onclick=function(){var n=$('nfn').value.trim();if(!n){$('nfn').focus();return;}S.folders.push({id:uid(),n:n,c:COL[nc]});nc=(nc+1)%COL.length;save();manage();render();};
+  $('nfc').onclick=function(){f.hidden=true;};
+  f.scrollIntoView();
+}
+function drawX(){$('xs').innerHTML=xr.map(function(e,i){return '<div class="xrow" style="margin-bottom:6px"><input class="xl" data-i="'+i+'" placeholder="Label" value="'+esc(e.l)+'" style="margin:0"><input class="xv" data-i="'+i+'" placeholder="Value" value="'+esc(e.v)+'" style="margin:0;flex:1.4"><button class="btn ghost sm del" data-m="xdel" data-i="'+i+'">✕</button></div>';}).join('');}
+$('form').oninput=function(e){var t=e.target,i=t.dataset.i;if(i==null)return;if(t.className==='xl')xr[i].l=t.value;else if(t.className==='xv')xr[i].v=t.value;};
+$('form').onclick=function(e){
+  var b=e.target.closest('button');if(!b||!b.dataset.m)return;var m=b.dataset.m,id=b.dataset.i,o=fol(id);
+  if(m==='pick'){nc=+id;[].forEach.call($('nfs').children,function(s,i){s.className='sw'+(i===nc?' on':'');});}
+  else if(m==='col'){o.c=COL[(COL.indexOf(o.c)+1)%COL.length];save();manage();render();}
+  else if(m==='ren'){var n=prompt('Folder name',o.n);if(n&&n.trim()){o.n=n.trim();save();manage();render();}}
+  else if(m==='del'){if(confirm('Delete this folder? Its entries are kept, just unfiled.')){S.folders=S.folders.filter(function(x){return x.id!==id;});['accounts','banks','notes'].forEach(function(k){S[k].forEach(function(x){if(x.f===id)x.f='';});});if(cf===id)cf='';save();manage();render();}}
+  else if(m==='xdel'){xr.splice(+id,1);drawX();}
+  else if(m==='xadd'){var l=b.dataset.l||'';xr.push({l:l,v:''});drawX();var ins=$('xs').querySelectorAll(l?'.xv':'.xl');ins[ins.length-1].focus();}
+};
+
+function openForm(item){
+  editing=item?item.id:'new';item=item||{};
+  xr=(item.x||[]).map(function(e){return {l:e.l,v:e.v};});
+  var f=$('form');f.hidden=false;var h='',cur=editing==='new'?cf:(item.f||'');
+  FIELDS[tab].forEach(function(d){var k=d[0];
+    h+=d[2]?'<textarea id="f_'+k+'" placeholder="'+d[1]+'">'+esc(item[k])+'</textarea>':'<input id="f_'+k+'" placeholder="'+d[1]+'" value="'+esc(item[k])+'" autocomplete="off">';});
+  h+='<select id="fsel"><option value="">No folder</option>'+S.folders.map(function(o){return '<option value="'+o.id+'"'+(cur===o.id?' selected':'')+'>'+esc(o.n)+'</option>';}).join('')+'</select>';
+  h+='<div id="xs"></div><div class="mut" style="margin:2px 0 6px">Add a detail:</div><div class="pre">'+PRESETS[tab].concat(['']).map(function(p){return '<button class="chip" data-m="xadd" data-l="'+p+'">'+(p?'+ '+p:'+ Custom…')+'</button>';}).join('')+'</div>';
+  h+='<div class="row"><button class="btn" id="sv">Save</button><button class="btn ghost" id="cn">Cancel</button></div>';
+  f.innerHTML=h;drawX();
+  $('cn').onclick=function(){f.hidden=true;editing=null;};
+  $('sv').onclick=submit;$('f_'+TITLE[tab]).focus();
+}
+function submit(){
+  var T=TITLE[tab],v=$('f_'+T).value.trim();if(!v){$('f_'+T).focus();return;}
+  var arr=S[tab],it=arr.find(function(x){return x.id===editing;});
+  if(!it){it={id:uid()};arr.unshift(it);}
+  FIELDS[tab].forEach(function(d){var el=$('f_'+d[0]);it[d[0]]=(d[2]||d[0]==='pass')?el.value:el.value.trim();});
+  it.f=$('fsel').value;
+  it.x=xr.filter(function(e){return e.l.trim()||e.v.trim();}).map(function(e){return {l:e.l.trim(),v:e.v.trim()};});
+  save();$('form').hidden=true;editing=null;render();
+}
+function render(){
+  chips();var q=$('q').value.toLowerCase();
+  var arr=S[tab].filter(function(x){return (!cf||x.f===cf)&&JSON.stringify(x).toLowerCase().indexOf(q)>-1;});
+  var h='';
+  arr.forEach(function(x){
+    var o=fol(x.f),ex=x.x||[],sh=shown[x.id],m='',bt='';
+    if(tab==='accounts')m=line(x.user)+(x.pass?'<div class="pw">'+(sh?esc(x.pass):'••••••••')+'</div>':'')+line(x.note);
+    else if(tab==='banks')m=line(x.holder)+(x.num?'<div class="pw">'+(sh?esc(x.num):(x.num.length>4?'•••• '+esc(x.num.slice(-4)):'••••'))+'</div>':'')+(x.code?line('Code: '+x.code):'')+line(x.note);
+    else m=line(x.body);
+    ex.forEach(function(e){m+='<div class="mut"><b>'+esc(e.l)+':</b> '+(/pin|pass|answer|code|secret|cvv/i.test(e.l)&&!sh?'••••••':esc(e.v))+'</div>';});
+    if(tab!=='notes'){
+      if(x.pass||x.num||ex.length)bt+=B('sh',x.id,sh?'Hide':'Show');
+      COPY[tab].forEach(function(c){if(x[c[0]])bt+=B('cp',x.id,c[1],c[0]);});
+    }
+    bt+=B('ed',x.id,'Edit')+B('dl',x.id,'Delete');
+    h+='<div class="card col" style="--c:'+(o?o.c:'var(--bd)')+'">'+(o?'<div class="tag"><span class="dot" style="background:'+o.c+'"></span>'+esc(o.n)+'</div>':'')+'<h3>'+esc(x[TITLE[tab]])+'</h3>'+m+'<div class="row" style="margin-top:8px">'+bt+'</div></div>';
+  });
+  $('list').innerHTML=h||'<div class="empty">Nothing here yet. Tap the button above to add your first one.</div>';
+}
+$('list').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var id=b.dataset.i,a=b.dataset.a,it=S[tab].find(function(x){return x.id===id;});if(!it)return;
+  if(a==='sh'){shown[id]=!shown[id];render();}
+  else if(a==='ed'){openForm(it);$('form').scrollIntoView();}
+  else if(a==='dl'){if(confirm('Delete this entry?')){S[tab]=S[tab].filter(function(x){return x.id!==id;});save();render();}}
+  else if(a==='cp'){try{navigator.clipboard.writeText(it[b.dataset.k]);b.textContent='Copied ✓';}catch(err){b.textContent='Copy failed';}setTimeout(render,1200);}
+};
+
+function getPin(){try{return JSON.parse(localStorage.getItem(PK));}catch(e){return null;}}
+function hash(pin,salt){var e=new TextEncoder();return crypto.subtle.importKey('raw',e.encode(pin),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:100000,hash:'SHA-256'},k,256);}).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');});}
+function showLock(m){mode=m;$('app').hidden=true;$('lock').hidden=false;$('pin').value='';$('lerr').textContent='';
+  var t={set:['Create a PIN','Choose a 4 to 8 digit PIN to protect your notebook.'],confirm:['Confirm your PIN','Enter the same PIN again.'],unlock:['Enter your PIN','Your notebook is locked.']}[m];
+  $('lt').textContent=t[0];$('ls').textContent=t[1];$('forgot').hidden=m!=='unlock';$('pin').focus();}
+function unlock(){$('lock').hidden=true;$('app').hidden=false;$('pin').value='';}
+$('pin').onkeydown=function(e){if(e.key==='Enter')$('lgo').click();};
+$('lgo').onclick=function(){
+  var v=$('pin').value.trim();
+  if(!/^\d{4,8}$/.test(v)){$('lerr').textContent='Use 4 to 8 digits.';return;}
+  if(mode==='set'){first=v;showLock('confirm');return;}
+  if(mode==='confirm'){
+    if(v!==first){first='';showLock('set');$('lerr').textContent='PINs didn’t match. Try again.';return;}
+    var salt=uid()+uid();
+    hash(v,salt).then(function(h){try{localStorage.setItem(PK,JSON.stringify({s:salt,h:h}));}catch(e){}first='';changing=false;unlock();});
+    return;}
+  var p=getPin();if(!p){showLock('set');return;}
+  hash(v,p.s).then(function(h){
+    if(h===p.h){if(changing){changing=false;showLock('set');}else{unlock();}}
+    else{$('pin').value='';$('lerr').textContent='Wrong PIN. Try again.';}});
+};
+$('forgot').onclick=function(){if(confirm('This will erase all saved entries and the PIN. Continue?')){try{localStorage.removeItem(KEY);localStorage.removeItem(PK);}catch(e){}S={accounts:[],banks:[],notes:[],folders:[]};cf='';render();showLock('set');}};
+$('lk').onclick=function(){changing=false;showLock('unlock');};
+$('chg').onclick=function(){changing=true;showLock('unlock');};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&!$('app').hidden&&getPin()){changing=false;showLock('unlock');}});
+
+$('bk').onclick=function(){
+  var txt=JSON.stringify(S),b=$('bk');
+  function fallback(){var f=$('form');f.hidden=false;editing=null;f.innerHTML='<p class="mut">Select all the text below and copy it.</p><textarea id="bkt" readonly></textarea><button class="btn ghost" id="bkc">Close</button>';$('bkt').value=txt;$('bkt').focus();$('bkt').select();$('bkc').onclick=function(){f.hidden=true;};f.scrollIntoView();}
+  try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy backup';},1500);},fallback);}catch(e){fallback();}
+};
+$('rs').onclick=function(){
+  var f=$('form');f.hidden=false;editing=null;
+  f.innerHTML='<p class="mut">Paste your backup text below. This replaces everything currently in the notebook.</p><textarea id="rst" placeholder="Paste backup here"></textarea><div class="row"><button class="btn" id="rsg">Restore</button><button class="btn ghost" id="rsc">Cancel</button></div><div id="rse" class="lerr"></div>';
+  f.scrollIntoView();
+  $('rsc').onclick=function(){f.hidden=true;};
+  $('rsg').onclick=function(){
+    try{var d=JSON.parse($('rst').value.trim());
+      if(!d||typeof d!=='object'||!(Array.isArray(d.accounts)||Array.isArray(d.banks)||Array.isArray(d.notes)))throw 0;
+      if(!confirm('Replace everything in the notebook with this backup?'))return;
+      S={accounts:d.accounts||[],banks:d.banks||[],notes:d.notes||[],folders:d.folders||[]};cf='';save();f.hidden=true;render();
+    }catch(e){$('rse').textContent='That doesn’t look like a valid backup.';}
+  };
+};
+setTab('accounts');
+showLock(getPin()?'unlock':'set');
+</script>
+</body>
+</html>
